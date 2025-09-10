@@ -2,12 +2,17 @@ import django_setup
 
 from project import models
 from func import *
-from datas import *
+import datas
 
+data_create = 0
+if data_create == 1:
+    datas.create_initial_data()
+    data_create = 0
+n = 1
 def main():
+    global n
     while True:
         print("Вас вітає шкільна система управління!")
-        n = 1
         if n == 1:
             print("Оберіть дію:")
             print("1. Додати предмет")
@@ -23,8 +28,9 @@ def main():
             print("11. Додати оцінку студенту")
             print("12. Подивитися всі уроки в розкладі")
             print("13. Подивитися всі оцінки студента")
+            print("0. Вийти")
             n = 0
-        choice = input("Введіть номер дії (1-9): ")
+        choice = input("Введіть номер дії (1-13): ")
 
         if choice == '1':
             name = input("Введіть назву предмету: ")
@@ -109,15 +115,21 @@ def main():
                 print(f"Клас з назвою '{class_name}' не знайдено.")
 
         elif choice == '10':
-            class_name = input("Введіть назву класу для розкладу: ")
-            subject_name = input("Введіть назву предмету: ")
-            teacher_name = input("Введіть ім'я вчителя: ")
-            time = input("Введіть час уроку (формат YYYY-MM-DD HH:MM): ")
-            schedule = add_schedule(class_name, subject_name, teacher_name, time)
+            class_name = input("Введіть назву класу для розкладу: ").strip()
+            subject_name = input("Введіть назву предмету: ").strip()
+            teacher_name = input("Введіть ім'я вчителя: ").strip()
+            time_str = input("Введіть час уроку (формат YYYY-MM-DD HH:MM): ").strip()
+
+            schedule = add_schedule(class_name, subject_name, teacher_name, time_str)
+
             if schedule:
-                print(f"Урок для класу '{class_name}' з предметом '{subject_name}' та вчителем '{teacher_name}' додано до розкладу на {time}.")
+                print(
+                    f"Урок для класу '{class_name}' з предметом '{subject_name}' "
+                    f"та вчителем '{teacher_name}' додано до розкладу на {schedule.time}."
+                )
             else:
-                print(f"Не вдалося додати урок. Перевірте правильність введених даних.")
+                print(" Не вдалося додати урок. Перевірте правильність введених даних.")
+
 
         elif choice == '11':
             student_name = input("Введіть ім'я студента: ")
@@ -149,10 +161,19 @@ def main():
                     print(f"У студента '{student_name}' немає оцінок.")
             except models.Student.DoesNotExist:
                 print(f"Студент з ім'ям '{student_name}' не знайдений.")
+        elif choice == '0':
+            print("Вихід з програми. До побачення!")
+            break
         else:
-            print("Невірний вибір. Будь ласка, оберіть дію від 1 до 12.")
+            print("Невірний вибір. Будь ласка, оберіть дію від 1 до 13.")
         
-        n = 1
+        cont = input("Продовжити? (y/n): ")
+        if cont.lower() != 'y':
+            print("Вихід з програми. До побачення!")
+            break
+        else:
+            n = 1
+        
 
 
 if __name__ == "__main__":

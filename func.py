@@ -1,5 +1,6 @@
 import django_setup
-
+from datetime import datetime
+from django.utils import timezone
 from project import models
 
 #Add subject 1
@@ -90,16 +91,39 @@ def add_student(name, age, student_class):
     return student
 
 
-def add_schedule(class_name, subject, teacher, time):
-    if not models.Class.objects.filter(name=class_name).exists():
+def add_schedule(class_name, subject_name, teacher_name, time_str):
+    class_obj = models.Class.objects.filter(name=class_name).first()
+    if not class_obj:
+        print(f" Клас '{class_name}' не знайдено")
         return None
-    if not models.Subject.objects.filter(name=subject).exists():
+
+    subject_obj = models.Subject.objects.filter(name=subject_name).first()
+    if not subject_obj:
+        print(f" Предмет '{subject_name}' не знайдено")
         return None
-    if not models.Teacher.objects.filter(name=teacher).exists():
+
+    teacher_obj = models.Teacher.objects.filter(name=teacher_name).first()
+    if not teacher_obj:
+        print(f" Вчитель '{teacher_name}' не знайдено")
         return None
-    schedule = models.Schedule(class_name=class_name, subject=subject, teacher=teacher, time=time)
+
+    try:
+        naive_dt = datetime.strptime(time_str, "%Y-%m-%d %H:%M")
+        aware_dt = timezone.make_aware(naive_dt)
+    except ValueError:
+        print(" Невірний формат дати, має бути YYYY-MM-DD HH:MM")
+        return None
+
+    schedule = models.Schedule(
+        class_name=class_obj,
+        subject=subject_obj,
+        teacher=teacher_obj,
+        time=aware_dt
+    )
     schedule.save()
     return schedule
+
+
 
 
 def add_grade(student, subject, grade):
@@ -117,4 +141,4 @@ def view_schedule():
 def view_student_grades(student_name):
     if not models.Student.objects.filter(name=student_name).exists():
         return None
-    return models.Grade.objects.filter(student = student_name)
+    return models.Grade.objects.filter(student = student_name).first()
