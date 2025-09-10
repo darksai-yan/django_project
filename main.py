@@ -19,6 +19,10 @@ def main():
             print("7. Видалити клас")
             print("8. Додати вчителя")
             print("9. Додати студента")
+            print("10. Додати урок у розклад")
+            print("11. Додати оцінку студенту")
+            print("12. Подивитися всі уроки в розкладі")
+            print("13. Подивитися всі оцінки студента")
             n = 0
         choice = input("Введіть номер дії (1-9): ")
 
@@ -104,8 +108,49 @@ def main():
             else:
                 print(f"Клас з назвою '{class_name}' не знайдено.")
 
+        elif choice == '10':
+            class_name = input("Введіть назву класу для розкладу: ")
+            subject_name = input("Введіть назву предмету: ")
+            teacher_name = input("Введіть ім'я вчителя: ")
+            time = input("Введіть час уроку (формат YYYY-MM-DD HH:MM): ")
+            schedule = add_schedule(class_name, subject_name, teacher_name, time)
+            if schedule:
+                print(f"Урок для класу '{class_name}' з предметом '{subject_name}' та вчителем '{teacher_name}' додано до розкладу на {time}.")
+            else:
+                print(f"Не вдалося додати урок. Перевірте правильність введених даних.")
+
+        elif choice == '11':
+            student_name = input("Введіть ім'я студента: ")
+            subject_name = input("Введіть назву предмету: ")
+            grade_value = input("Введіть оцінку (наприклад, A, B, C): ")
+            grade = add_grade(student_name, subject_name, grade_value)
+            if grade:
+                print(f"Оцінку '{grade_value}' додано студенту '{student_name}' з предмету '{subject_name}'.")
+            else:
+                print(f"Не вдалося додати оцінку. Перевірте правильність введених даних.")
+        elif choice == '12':
+            schedules = models.Schedule.objects.all()
+            if schedules:
+                print("Розклад уроків:")
+                for sched in schedules:
+                    print(f"Клас: {sched.class_name}, Предмет: {sched.subject.name}, Вчитель: {sched.teacher.name}, Час: {sched.time}")
+            else:
+                print("Розклад порожній.")
+        elif choice == '13':
+            student_name = input("Введіть ім'я студента для перегляду оцінок: ")
+            try:
+                student = models.Student.objects.get(name=student_name)
+                grades = models.Grade.objects.filter(student=student)
+                if grades:
+                    print(f"Оцінки студента '{student_name}':")
+                    for grade in grades:
+                        print(f"Предмет: {grade.subject.name}, Оцінка: {grade.grade}")
+                else:
+                    print(f"У студента '{student_name}' немає оцінок.")
+            except models.Student.DoesNotExist:
+                print(f"Студент з ім'ям '{student_name}' не знайдений.")
         else:
-            print("Невірний вибір. Будь ласка, оберіть дію від 1 до 9.")
+            print("Невірний вибір. Будь ласка, оберіть дію від 1 до 12.")
         
         n = 1
 

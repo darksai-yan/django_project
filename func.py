@@ -88,3 +88,33 @@ def add_student(name, age, student_class):
     student = models.Student(name=name, age=age, student_class=student_class)
     student.save()
     return student
+
+
+def add_schedule(class_name, subject, teacher, time):
+    if not models.Class.objects.filter(name=class_name).exists():
+        return None
+    if not models.Subject.objects.filter(name=subject).exists():
+        return None
+    if not models.Teacher.objects.filter(name=teacher).exists():
+        return None
+    schedule = models.Schedule(class_name=class_name, subject=subject, teacher=teacher, time=time)
+    schedule.save()
+    return schedule
+
+
+def add_grade(student, subject, grade):
+    if not models.Student.objects.filter(name=student).exists():
+        return None
+    if not models.Subject.objects.filter(name=subject).exists():
+        return None
+    grade_entry = models.Grade(student=student, subject=subject, grade=grade)
+    grade_entry.save()
+    return grade_entry
+
+def view_schedule():
+    return models.Schedule.objects.all()
+
+def view_student_grades(student_name):
+    if not models.Student.objects.filter(name=student_name).exists():
+        return None
+    return models.Grade.objects.filter(student = student_name)

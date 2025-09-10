@@ -19,3 +19,18 @@ class Student(models.Model):
     name = models.CharField(max_length=100)
     age = models.IntegerField()
     student_class = models.ForeignKey(Class, on_delete=models.CASCADE)
+
+
+
+class Schedule(models.Model):
+    class_name = models.CharField(max_length=100)
+    subject = models.ForeignKey(Subject, on_delete=models.CASCADE)
+    teacher = models.ForeignKey(Teacher, on_delete=models.CASCADE)
+    time = models.DateTimeField()
+
+
+class Grade(models.Model):
+    student = models.ForeignKey(Student, on_delete=models.CASCADE)
+    subject = models.ForeignKey(Subject, on_delete=models.CASCADE)
+    grade = models.CharField(max_length=2)
+    
