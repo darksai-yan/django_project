@@ -142,3 +142,13 @@ def view_student_grades(student_name):
     if not models.Student.objects.filter(name=student_name).exists():
         return None
     return models.Grade.objects.filter(student = student_name).first()
+
+def view_all_subjects():
+    return models.Subject.objects.all()
+
+def view_all_students():
+    return models.Student.objects.all()
+
+def view_all_teachers():
+    return models.Teacher.objects.all()
+

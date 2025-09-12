@@ -9,7 +9,7 @@ if data_create == 1:
     datas.create_initial_data()
     data_create = 0
 n = 1
-def main():
+def main(): 
     global n
     while True:
         print("Вас вітає шкільна система управління!")
@@ -28,9 +28,12 @@ def main():
             print("11. Додати оцінку студенту")
             print("12. Подивитися всі уроки в розкладі")
             print("13. Подивитися всі оцінки студента")
+            print("14. Подивитися всі предмети")
+            print("15. Подивитися всіх студентів")
+            print("16. Подивитися всіх вчителів")
             print("0. Вийти")
             n = 0
-        choice = input("Введіть номер дії (1-13): ")
+        choice = input("Введіть номер дії (0-16): ")
 
         if choice == '1':
             name = input("Введіть назву предмету: ")
@@ -161,6 +164,34 @@ def main():
                     print(f"У студента '{student_name}' немає оцінок.")
             except models.Student.DoesNotExist:
                 print(f"Студент з ім'ям '{student_name}' не знайдений.")
+
+        elif choice == '14':
+            subjects = view_all_subjects()
+            if subjects:
+                print("Список всіх предметів:")
+                for subject in subjects:
+                    print(f"Предмет: {subject.name}, Вчитель: {subject.teacher}")
+            else:
+                print("Немає доступних предметів.")
+
+        elif choice == '15':
+            students = view_all_students()
+            if students:
+                print("Список всіх студентів:")
+                for student in students:
+                    print(f"Студент: {student.name}, Вік: {student.age}, Клас: {student.student_class.name}")
+            else:
+                print("Немає доступних студентів.")
+
+        elif choice == '16':
+            teachers = view_all_teachers()
+            if teachers:
+                print("Список всіх вчителів:")
+                for teacher in teachers:
+                    print(f"Вчитель: {teacher.name}, Предмет: {teacher.subject.name}")
+            else:
+                print("Немає доступних вчителів.")
+                
         elif choice == '0':
             print("Вихід з програми. До побачення!")
             break
